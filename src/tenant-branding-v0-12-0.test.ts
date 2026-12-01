@@ -25,8 +25,8 @@ const S = (v: string) => {
 };
 
 const NEW_BRANDING_KEYS = ["logoUrl", "primaryColor", "accentColor"] as const;
-// v0.13.0 (sponsorLenderAgentId) extends v0.12.0 and carries the branding block, so it is not an older pin.
-const OLDER_PINS = Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== "v0.12.0" && v !== "v0.13.0");
+// v0.13.0 (sponsorLenderAgentId) and v0.14.0 (isTenantOwner) extend v0.12.0 and carry the branding block, so they are not older pins.
+const OLDER_PINS = Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== "v0.12.0" && v !== "v0.13.0" && v !== "v0.14.0");
 
 const brandingNew = {
   logoUrl: "https://cdn.example.test/logo.png",
@@ -61,8 +61,8 @@ const payload = (withNew: boolean) => ({
 });
 
 test("v0.12.0 is registered; v0.13.0 (sponsorLenderAgentId) builds on it", () => {
-  // v0.13.0 moved PACKAGE_SCHEMA_VERSION and the latest alias on; v0.12.0 stays registered.
-  assert.equal(PACKAGE_SCHEMA_VERSION, "v0.13.0");
+  // v0.13.0 and v0.14.0 moved PACKAGE_SCHEMA_VERSION and the latest alias on; v0.12.0 stays registered.
+  assert.equal(PACKAGE_SCHEMA_VERSION, "v0.14.0");
   assert.equal("v0.12.0" in VERSIONED_SCHEMAS, true);
   assert.notEqual(VERSIONED_SCHEMAS["v0.12.0" as Version], AgentProvisioningPayloadSchema);
   assert.deepEqual([...pkg.TENANT_BRANDING_FIELDS_V0_12_0], [...NEW_BRANDING_KEYS]);

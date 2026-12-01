@@ -22,6 +22,7 @@ const S = (v: string) => {
 };
 
 const NEW = "v0.13.0";
+const LATER = "v0.14.0"; // carries sponsorLenderAgentId forward, so it is not an "older" version here
 const SPONSOR = "agent_mlo_sponsor_1";
 
 const agent = (sponsor?: string | null) => ({
@@ -48,9 +49,11 @@ const payload = (sponsor?: string | null) => ({
 });
 const agentOf = (p: unknown) => (p as { agent: Record<string, unknown> }).agent;
 
-test("v0.13.0 is registered and is the package's version and latest alias", () => {
-  assert.equal(PACKAGE_SCHEMA_VERSION, NEW);
-  assert.equal(VERSIONED_SCHEMAS[NEW as keyof typeof VERSIONED_SCHEMAS], AgentProvisioningPayloadSchema);
+test("v0.13.0 stays registered; v0.14.0 moved the package version and the latest alias on", () => {
+  // v0.14.0 (agent.isTenantOwner) is the package's version now; v0.13.0 keeps its own schema.
+  assert.equal(PACKAGE_SCHEMA_VERSION, "v0.14.0");
+  assert.ok(NEW in VERSIONED_SCHEMAS);
+  assert.notEqual(VERSIONED_SCHEMAS[NEW as keyof typeof VERSIONED_SCHEMAS], AgentProvisioningPayloadSchema);
 });
 
 test("a v0.13.0 payload carrying sponsorLenderAgentId parses and keeps it", () => {
@@ -71,7 +74,7 @@ test("null (no sponsor) and absent (no change) both parse at v0.13.0; an empty o
 });
 
 test("every older version's strict schema refuses agent.sponsorLenderAgentId (so an old spoke never sees it)", () => {
-  const older = Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== NEW);
+  const older = Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== NEW && v !== LATER);
   assert.ok(older.length >= 11, `older versions: ${older.join(",")}`);
   for (const v of older) {
     const projected = projectPayloadForVersion(payload(), v).projected;
@@ -82,7 +85,7 @@ test("every older version's strict schema refuses agent.sponsorLenderAgentId (so
 });
 
 test("projection to every older (and an unprobed) version drops the field, reports it, and the result parses", () => {
-  const targets: Array<string | null> = [...Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== NEW), null, "v9.9.9"];
+  const targets: Array<string | null> = [...Object.keys(VERSIONED_SCHEMAS).filter((v) => v !== NEW && v !== LATER), null, "v9.9.9"];
   for (const v of targets) {
     for (const value of [SPONSOR, null]) {
       const out = projectPayloadForVersion(payload(value), v);

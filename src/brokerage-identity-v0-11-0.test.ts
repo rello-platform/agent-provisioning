@@ -92,8 +92,8 @@ const payload = (withNew: boolean) => ({
 });
 
 test("v0.11.0 is registered; v0.12.0 (tenant logo + colours) and v0.13.0 (sponsorLenderAgentId) build on it", () => {
-  // v0.12.0 and v0.13.0 moved PACKAGE_SCHEMA_VERSION and the latest alias on; v0.11.0 stays registered.
-  assert.equal(PACKAGE_SCHEMA_VERSION, "v0.13.0");
+  // v0.12.0, v0.13.0 and v0.14.0 moved PACKAGE_SCHEMA_VERSION and the latest alias on; v0.11.0 stays registered.
+  assert.equal(PACKAGE_SCHEMA_VERSION, "v0.14.0");
   assert.equal("v0.11.0" in VERSIONED_SCHEMAS, true);
   assert.notEqual(VERSIONED_SCHEMAS["v0.11.0" as Version], AgentProvisioningPayloadSchema);
 });
