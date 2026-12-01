@@ -130,6 +130,18 @@ below v0.12.0 (or unprobed, on the v0.3.0 baseline) receives the block with
 only `terminology` + `teamRoleCopy`: byte-equal to its pre-v0.12.0 payload,
 with each dropped key reported as `tenantBranding.<key>` in `omittedFields`.
 
+### Tenant-owner flag on the agent block (v0.14.0)
+
+`agent` gains one optional boolean, `isTenantOwner` (Platform KA prompt 2586, PFP
+Gateway ask): whether the agent's linked Rello user holds an owner role in the
+tenant. **Absent = no change; `true` / `false` = the sender's answer.** There is
+no `null` meaning: a non-boolean, `null` included, is refused.
+
+`agent` is already a nested key, so `projectPayloadForVersion` strips
+`isTenantOwner` for every spoke pinned below v0.14.0 (or unprobed) and reports it
+as `agent.isTenantOwner` in `omittedFields`: that spoke's payload is byte-equal
+to its pre-v0.14.0 one. A body that never carried the key is unchanged.
+
 ## Exports
 
 - `AgentProvisioningPayloadSchema` — the top-level wire contract.

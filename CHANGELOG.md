@@ -2,6 +2,22 @@
 
 Earlier releases are described in their merge commits (`git log`) and in README.md.
 
+## v0.14.0 — `agent.isTenantOwner` (draft; untagged)
+
+- `agent` gains `isTenantOwner`: `z.boolean().optional()`, whether the agent's linked Rello
+  user holds an owner role in the tenant. Rello's tenant enable push already carried it for
+  PathfinderPro; the per-agent push did not, and 18 of 23 active PathfinderPro agents held a
+  NULL owner flag. PFP Gateway ask 2026-12-01, Platform KA prompt 2586. Absent = no change;
+  `true` / `false` = the sender's answer. There is no `null`: a non-boolean (including
+  `null`) is refused like any other wrong type.
+- New exports: `AgentPayloadSchema_v0_14_0`, `AgentProvisioningPayloadSchema_v0_14_0`.
+  `VERSIONED_SCHEMAS["v0.14.0"]`; the latest aliases (`AgentPayloadSchema`,
+  `AgentProvisioningPayloadSchema`) and `PACKAGE_SCHEMA_VERSION` move to v0.14.0.
+- No projection change: `agent` is already in `NESTED_KEYS`, so a spoke pinned v0.3.0–
+  v0.13.0, or unprobed, has the key stripped and reported in `omittedFields` (pinned by
+  `src/is-tenant-owner-v0-14-0.test.ts`). Every schema stays `.strict()`. A body without the
+  key parses and projects exactly as it did at v0.13.0.
+
 ## v0.13.0 — `agent.sponsorLenderAgentId` (draft; untagged)
 
 - `agent` gains `sponsorLenderAgentId`: `z.string().min(1).nullable().optional()`, the

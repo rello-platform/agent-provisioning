@@ -354,8 +354,22 @@ export const AgentPayloadSchema_v0_13_0 = AgentPayloadSchema_v0_11_0.extend({
   sponsorLenderAgentId: z.string().min(1).nullable().optional(),
 }).strict();
 
+// ── v0.14.0 — adds `isTenantOwner` (PFP Gateway ask 2026-12-01, Platform KA prompt
+//    2586): whether this agent's linked Rello user holds an owner role in the
+//    tenant. Rello's tenant enable push already carries it for PathfinderPro; the
+//    per-agent push did not, so agents pushed only that way held a NULL flag.
+//      key absent → the sender says nothing: NO CHANGE;
+//      true/false → the sender's answer: SET the mirror.
+//    A plain optional boolean: no null, so a non-boolean is refused like any
+//    other wrong type. `optional` keeps the strict-additive cadence (DL5):
+//    projectPayloadForVersion strips it (agent ∈ NESTED_KEYS) for every spoke
+//    pinned < v0.14.0 or unprobed, so no strict receiver 400s on it. ───────────
+export const AgentPayloadSchema_v0_14_0 = AgentPayloadSchema_v0_13_0.extend({
+  isTenantOwner: z.boolean().optional(),
+}).strict();
+
 // "Latest" alias points to newest compositional export.
-export const AgentPayloadSchema = AgentPayloadSchema_v0_13_0;
+export const AgentPayloadSchema = AgentPayloadSchema_v0_14_0;
 
 // ── v0.3.0 baseline — pre-PFP MLO fields (frozen). ──────────────────────────
 export const AgentProfilePayloadSchema_v0_3_0 = z.object({
@@ -562,16 +576,23 @@ export const AgentProvisioningPayloadSchema_v0_13_0 = AgentProvisioningPayloadSc
   agent: AgentPayloadSchema_v0_13_0,
 }).strict();
 
+// ── v0.14.0 — swaps the agent block for AgentPayloadSchema_v0_14_0 (adds
+//    `agent.isTenantOwner`). tenantBranding stays at v0.12.0, agentProfile at
+//    v0.7.1. ───────────────────────────────────────────────────────────────────
+export const AgentProvisioningPayloadSchema_v0_14_0 = AgentProvisioningPayloadSchema_v0_13_0.extend({
+  agent: AgentPayloadSchema_v0_14_0,
+}).strict();
+
 // "Latest" alias points to newest compositional export. Preserved for
 // backward-compatible imports per Build Plan Phase 1 step 2.
-export const AgentProvisioningPayloadSchema = AgentProvisioningPayloadSchema_v0_13_0;
+export const AgentProvisioningPayloadSchema = AgentProvisioningPayloadSchema_v0_14_0;
 
 // Codified fallback for unprobed spokes (DL6).
 export const BASELINE_SCHEMA_VERSION = "v0.3.0" as const;
 
 // Heartbeat response value — the schema version this PACKAGE ships (DL1).
 // Bumped at each release alongside `package.json` version.
-export const PACKAGE_SCHEMA_VERSION = "v0.13.0" as const;
+export const PACKAGE_SCHEMA_VERSION = "v0.14.0" as const;
 
 // Version registry — maps semver string → schema object. Consumed by
 // projectPayloadForVersion. Add new versions here as they ship.
@@ -599,6 +620,7 @@ export const VERSIONED_SCHEMAS = {
   "v0.11.0": AgentProvisioningPayloadSchema_v0_11_0,
   "v0.12.0": AgentProvisioningPayloadSchema_v0_12_0,
   "v0.13.0": AgentProvisioningPayloadSchema_v0_13_0,
+  "v0.14.0": AgentProvisioningPayloadSchema_v0_14_0,
 } as const;
 
 export type SupportedSchemaVersion = keyof typeof VERSIONED_SCHEMAS;
